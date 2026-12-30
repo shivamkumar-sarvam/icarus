@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rooftop drone swarm</title>
+<meta name="claude:search" content="A setup and user guide for a simulated drone light show: 32 drones fly shapes over a 3D model of CMH Road in Gazebo, by typed command, in wind. It has setup steps with copyable commands, screenshots of the dashboard and simulator, a demo script, how the parts work, safety limits, test results, file map and troubleshooting. Dusk colours. Also known as a drone show manual or swarm simulator documentation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6eff3,#1a1322);--ink:light-dark(#261a31,#f2e8ee);--dim:light-dark(#62536d,#bfaec8);--line:light-dark(#d9c9d5,#43334f);--soft:light-dark(#eadde6,#271c33);--clay:light-dark(#a83a22,#ff9a78);--dusk:#33234a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Anek Latin',system-ui,sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}
+header>*,section>*,footer>*,nav>div{max-width:1240px;margin-inline:auto}
+header{background:var(--dusk);color:#fbf1f4;padding-bottom:0}
+header p{max-width:62ch;margin:0 auto 28px;margin-inline:auto;font-size:19px;color:#e6d7e6}
+.intro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px 48px;align-items:end}
+.intro p{margin:0 0 28px}
+h1{font-size:clamp(36px,5.4vw,52px);line-height:1.05;margin:0 0 24px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;margin:0 auto 14px;font-weight:800;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;margin:0 0 6px;font-weight:700}
+p{margin:0 0 14px;max-width:68ch}section>p{margin-inline:auto;max-width:1240px}section>p>span{display:block;max-width:68ch}
+img{display:block;width:100%;height:auto}figure{margin:0}figcaption{font-size:15px;color:var(--dim);padding-top:8px;max-width:68ch}
+header img{border-radius:10px 10px 0 0}
+nav{position:static;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+nav>div{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);max-width:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;font-weight:500;font-size:16px;border-radius:6px}nav a:hover{background:var(--soft)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+a{color:var(--clay)}:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+.tint{background:var(--soft)}.night{background:var(--dusk);color:#fbf1f4;--dim:#d3c0d6;--line:#5a4672;--clay:#ffab8c}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 40px;margin-top:24px}
+.wide{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:32px 40px;margin-top:20px;align-items:start}
+ol.steps{list-style:none;padding:0;margin:20px auto 0}
+ol.steps li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:8px 40px;padding:22px 0;border-top:1px solid var(--line)}
+.cmd{position:relative;margin:0 0 12px;background:#1f1530;color:#f7ecf2;border-radius:8px}
+.cmd pre{margin:0;padding:14px 92px 14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.cmd button{position:absolute;right:6px;top:4px;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#4a3566;color:#fff;font:500 15px 'Anek Latin',sans-serif;cursor:pointer}
+code{font:.9em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+dl{margin:0;border-top:1px solid var(--line)}dt{font-weight:700;padding-top:12px}dd{margin:0;padding-bottom:12px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid var(--line)}th{font-weight:700}
+.flow{list-style:none;padding:0;margin:26px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 34px}
+.flow li{position:relative;border-top:4px solid #ffab8c;padding-top:14px}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:-26px;top:-11px;border:9px solid transparent;border-left-color:#ffab8c}
+.flow p{font-size:16px;color:var(--dim)}
+.back{border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-top:18px}
+.bars{margin-top:22px}.bars div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 18px;padding:7px 0;align-items:center}
+.bars i{display:flex;align-items:center;gap:10px;font-style:normal;font-weight:700}.bars i::before{content:"";height:24px;width:calc(var(--v)*.85%);background:var(--c,#8a6ba8);border-radius:3px;flex:none}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:24px}
+footer{border-top:1px solid var(--line);font-size:15px;color:var(--dim)}
+@media(max-width:860px){.intro,.wide,ol.steps li,.shots{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr);gap:22px}.flow li:not(:last-child)::after{display:none}.intro p{margin-bottom:22px}h1{margin-bottom:6px}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:minmax(0,1fr)}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:700}}
+</style></head><body>
+<header>
+<div class="intro"><h1>32 drones, a rooftop on CMH Road, and wind you can turn up</h1>
+<p>Type a sentence and a simulated swarm plans, safety-checks and flies the shape over a 3D model of the street in Indranagar, Bengaluru. It runs in Gazebo on one computer, with no key or internet once installed.</p></div>
+<figure><img src="img/gust.jpg" width="1280" height="800" alt="The dashboard during a gust: a cube of 32 lit drones over the rooftops, the command log on the right, and wind controls below it"></figure>
+</header>
+<nav aria-label="Sections"><div><a href="#run">Run it</a><a href="#dashboard">Dashboard</a><a href="#demo">Demo script</a><a href="#how">How it works</a><a href="#wind">Wind results</a><a href="#scene">The street</a><a href="#files">Files</a><a href="#extend">Change it</a><a href="#limits">Limits</a><a href="#trouble">Fix problems</a></div></nav>
+
+<section id="run"><h2>Get it running in three steps</h2>
+<p><span>You need a Mac or Linux computer and this repository. If Gazebo is already installed, it must be the Harmonic version: <code>gz sim --version</code> should show version 8.</span></p>
+<ol class="steps">
+<li><div><h3>Install Gazebo Harmonic</h3><p>Skip this if you have it with its Python bindings, numpy, scipy, Pillow, cmake and a C++ compiler. This route uses <a href="https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html">micromamba</a>; the install takes about 4 GB. On a Mac, run <code>xcode-select --install</code> first if you have no compiler.</p></div>
+<div><div class="cmd"><pre>micromamba create -n gz -c conda-forge gz-sim=8.16 gz-sim-python=8.16 gz-transport13-python gz-msgs10-python python=3.12 numpy scipy pillow cmake cxx-compiler</pre></div><div class="cmd"><pre>micromamba activate gz</pre></div>
+<p>With Gazebo from Ubuntu 24.04's apt packages, add these instead:</p><div class="cmd"><pre>sudo apt install python3-gz-transport13 python3-gz-msgs10 python3-numpy python3-scipy python3-pil cmake g++ netcat-openbsd</pre></div></div></li>
+<li><div><h3>Start it</h3><p>The first start builds the street and its light, about 3 minutes, and compiles the flight plugin. Later starts take seconds.</p></div>
+<div><div class="cmd"><pre>cd simulation/drone-light-show</pre></div><div class="cmd"><pre>./run_swarm.sh --gui</pre></div><p>Add <code>--sunset</code> for evening light. Leave out <code>--gui</code> to use only the dashboard, which is lighter on the computer.</p></div></li>
+<li><div><h3>Open the dashboard</h3><p>Then type <code>Make a cube and spin it</code>. The cube is ready about 35 seconds later.</p></div>
+<div><div class="cmd"><pre>http://127.0.0.1:8780</pre></div><p>Stop everything with Ctrl+C in the terminal.</p></div></li></ol>
+<p><span>We tested this on an Apple M4 Pro Mac from a fresh checkout, building and compiling from scratch. The Linux route has not been tested. Windows is not supported.</span></p>
+</section>
+
+<section id="dashboard" class="tint"><h2>The dashboard shows every decision the swarm makes</h2>
+<div class="wide"><figure><img src="img/cube.jpg" width="1280" height="800" loading="lazy" alt="Dashboard with a finished cube in calm air. The log shows the command, four tool calls and a green receipt: 32 of 32 in place"><figcaption>Calm air, just after the command “Drones se ek cube banao aur use ghumao”.</figcaption></figure>
+<dl><dt>Camera buttons, top</dt><dd>Five views of the same live flight. Drag to look around, scroll to zoom.</dd>
+<dt>Strip along the bottom</dt><dd>Drones in the air, closest gap, distance off position, speed, lean and lowest battery.</dd>
+<dt>Log, right</dt><dd>Your words, then each tool call and its result. Green is a completed formation; amber is the swarm changing its own plan.</dd>
+<dt>Command box and Stop</dt><dd>Stop skips the planner and brakes every drone at once.</dd>
+<dt>Wind panel</dt><dd>Speed, direction and gusts. Untick “Drones correct for wind” to see what the correction does. The chart compares real wind with what the drones measured.</dd></dl></div>
+<table class="stack"><thead><tr><th>Say</th><th>For example</th></tr></thead><tbody>
+<tr><td>A shape</td><td>cube, sphere, pyramid, heart, star, chakra, helix, ring, wave</td></tr>
+<tr><td>With colours</td><td>“star, tricolour”, “heart, red”. Also saffron, white, green, navy, blue, pink, purple, yellow, gold, cyan</td></tr>
+<tr><td>With size, height or spin</td><td>“cube 18 m wide, 50 m high, spin it”</td></tr>
+<tr><td>In Hindi or Hinglish</td><td>“Drones se ek heart banao, red”. Basic Hindi and Kannada shape names work in their own scripts too</td></tr>
+<tr><td>Control</td><td>“ruko” or “stop”, “continue”, “status”, “bring them home”</td></tr>
+<tr><td>Wind</td><td>“wind 8”, “no wind”</td></tr></tbody></table>
+</section>
+
+<section id="demo"><h2>A five-minute demo that shows it adapting</h2>
+<ol class="steps">
+<li><h3>Make the cube</h3><p>Send “Drones se ek cube banao aur use ghumao”. Point out that the plan is checked before any drone moves.</p></li>
+<li><h3>Raise the wind to 8 m/s</h3><p>The drones measure it themselves. The cube grows to 112% and slows to 60% speed.</p></li>
+<li><h3>Send a gust</h3><p>The drones lean hard, about 24° on average in our run, and the cube spreads to 125%.</p></li>
+<li><h3>Untick “Drones correct for wind”</h3><p>Watch “Off position” climb to more than half a metre. Tick it again and it falls to a few centimetres.</p></li>
+<li><h3>Drop the wind to 3 and ask for a red heart</h3><p>In our run the first heart was too tight and failed its check, so the planner made it 10% larger and passed.</p></li>
+<li><h3>Say “bring them home”</h3><p>The drones line up above the roof and land on their pads, in about 80 seconds.</p></li></ol>
+<div class="shots"><figure><img src="img/overview.jpg" width="1280" height="800" loading="lazy" alt="Dashboard overview camera: the cube above the neighbourhood, with the full wind log and chart"><figcaption>Overview camera after the gust. The bump in the chart is the gust.</figcaption></figure>
+<figure><img src="img/home.jpg" width="1280" height="800" loading="lazy" alt="Dashboard: rows of white-lit drones hovering above the roof pads"><figcaption>Coming home: 32 drones lined up above their pads.</figcaption></figure>
+<figure><img src="img/gz_heart.jpg" width="1199" height="947" loading="lazy" alt="Gazebo view of a red heart of drones above the rooftops at dusk"><figcaption>The red heart in Gazebo, seen from the launch roof.</figcaption></figure></div>
+</section>
+
+<section id="how" class="night"><h2>A sentence becomes 32 flight scripts</h2>
+<ol class="flow"><li><h3>Director</h3><p>Turns the sentence into tool calls. If a check fails, it reads the reason and tries again, up to six times.</p><code>swarm/director.py</code></li>
+<li><h3>Coordinator</h3><p>Matches drones to places, checks the whole show for gaps, speed, height and battery, then writes one script per drone.</p><code>swarm/coordinator.py</code></li>
+<li><h3>Flight controller</h3><p>500 times a second, each drone works out the push its motors cannot explain. That is the wind, and it leans to cancel it.</p><code>SwarmFlight.cc</code></li>
+<li><h3>Gazebo</h3><p>Moves each drone as a 1.3 kg body with drag, motor lag, contact and the downwash of drones above it.</p><code>gazebo/worlds/</code></li></ol>
+<div class="back"><p style="margin:0;max-width:none">Then it loops: Gazebo reports positions, battery and measured wind 25 times a second. Twice a second the coordinator compares them with the plan and adapts.</p></div>
+<p style="margin-top:20px"><span>The director is a small rule-based stand-in for an AI model, which is why the demo works offline. An AI agent can take its place without changing anything below it.</span></p>
+</section>
+
+<section id="wind"><h2>In 8 m/s wind, correction cuts the drift from 66 cm to 6 cm</h2>
+<p><span>Average distance from the planned position while flying the cube, from our rehearsals in Gazebo running in real time.</span></p>
+<div class="bars" id="bars"></div>
+<div class="two"><div><h3>What the swarm does as wind rises</h3>
+<table><thead><tr><th>Measured wind</th><th>Response</th></tr></thead><tbody><tr><td>Below 7 m/s</td><td>Full size and speed</td></tr><tr><td>7 to 10.5</td><td>Up to 112% size, 60% speed</td></tr><tr><td>10.5 to 14</td><td>Up to 125% size, 25% speed</td></tr><tr><td>14 and above</td><td>Everyone comes home</td></tr></tbody></table></div>
+<div><h3>What a plan must meet before it can fly</h3>
+<table><thead><tr><th>Rule</th><th>Limit</th></tr></thead><tbody><tr><td>Planned gap</td><td>2.3 m, for a 2 m rule</td></tr><tr><td>Speed</td><td>5 m/s; 2.5 up, 1.5 down</td></tr><tr><td>Battery</td><td>50% to take off, home at 30%</td></tr><tr><td>Height over the street</td><td>33 m or more</td></tr></tbody></table></div></div>
+<p style="margin-top:22px"><span>A forced return may use a planned gap of 2.05 m. A planning test covers returns from all nine shapes: 380 of 380 landings can be planned.</span></p>
+</section>
+
+<section id="scene" class="tint"><h2>The street is modelled from photos and map data</h2>
+<p><span>Building outlines come from OpenStreetMap. The rooftop, signs, trees and sky were built to match 20 photos taken there. Leaves are cut from those photos, surfaces have real relief, and sunlight is ray-traced once for sunset and once for dusk.</span></p>
+<div class="two"><figure><img src="img/terrace.jpg" width="1211" height="908" loading="lazy" alt="Browser render of the terrace: wicker chairs, green umbrellas, worn parapet, low sun"><figcaption>The launch building's terrace, on the browser page.</figcaption></figure>
+<figure><img src="img/street.jpg" width="1211" height="908" loading="lazy" alt="Browser render of the street: auto-rickshaw, trees, lit cafe, low sun"><figcaption>Street level, on the browser page.</figcaption></figure>
+<figure><img src="img/gz_sunset.jpg" width="1199" height="947" loading="lazy" alt="Gazebo view along the parapet at sunset"><figcaption>The same terrace in Gazebo, sunset world.</figcaption></figure>
+<figure><img src="img/gz_city.jpg" width="1199" height="947" loading="lazy" alt="Gazebo view over the neighbourhood at dusk with the cube formation"><figcaption>The neighbourhood and the cube in Gazebo, dusk world.</figcaption></figure></div>
+<p style="margin-top:22px"><span>Both show the relief, ray-traced light, haze and drifting particles. Reflections, glossy paint, glow, swaying leaves and the camera finish appear only in the browser.</span></p>
+</section>
+
+<section id="files"><h2>What is in the folder</h2>
+<table class="stack"><thead><tr><th>Path</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>run_swarm.sh</code></td><td>Starts Gazebo, the coordinator and the dashboard</td></tr>
+<tr><td><code>README.md</code></td><td>The full reference, including rebuild steps</td></tr>
+<tr><td><code>swarm/</code></td><td>Director, coordinator, shapes, dashboard server, Gazebo link and tests</td></tr>
+<tr><td><code>gazebo/plugin/</code></td><td>Physics, wind, motors, battery and flight controller, in C++</td></tr>
+<tr><td><code>gazebo/worlds/</code>, <code>gazebo/models/</code></td><td>Swarm and show worlds for sunset and dusk; street, sky and drone models</td></tr>
+<tr><td><code>web/</code></td><td>The dashboard (<code>live.html</code>) and an older 120-drone show (<code>index.html</code>)</td></tr>
+<tr><td><code>generator/</code>, <code>build.sh</code></td><td>Rebuild the street, light and worlds</td></tr></tbody></table>
+</section>
+
+<section id="extend" class="tint"><h2>Make it your own</h2>
+<div class="two"><div><h3>Use your drone</h3><p>Change the shape in <code>generator/drone.py</code>. Set its mass and inertia in <code>generator/make_gazebo.py</code> and at the top of <code>SwarmFlight.cc</code>, then delete <code>gazebo/plugin/build</code> and run <code>./build.sh</code>.</p></div>
+<div><h3>Connect an AI agent</h3><p>While the swarm runs, the tools are available over MCP at <code>http://127.0.0.1:8780/mcp</code>, from the same computer only. The agent can check status, plan, check, fly, land, hold and resume. Wind controls are not exposed to it.</p></div>
+<div><h3>Add a shape</h3><p>Write a function in <code>swarm/shapes.py</code> that returns 32 points, add it to <code>SHAPES</code>, and add its words to <code>swarm/director.py</code>.</p></div>
+<div><h3>Change the street</h3><p>Edit <code>generator/world.py</code> and run <code>./build.sh</code>, about 3 minutes, mostly for the light. It also needs Pillow and a C++ compiler.</p></div></div>
+<h3 style="margin-top:28px">Test your changes</h3>
+<div class="two" style="margin-top:8px"><div><p>Can every shape get home? No Gazebo needed.</p><div class="cmd"><pre>. gazebo/env.sh; python3 swarm/test_landing.py</pre></div></div><div><p>Fly a full wind rehearsal, with the swarm running. Use <code>home</code> instead of <code>wind</code> to test the return.</p><div class="cmd"><pre>. gazebo/env.sh; python3 swarm/rehearse.py wind</pre></div></div></div>
+</section>
+
+<section id="limits"><h2>What it does not prove yet</h2>
+<div class="two"><div><h3>The drone is a placeholder</h3><p>Its drag, motors and battery are estimates. The flight controller is our own: ArduPilot, MAVLink and radio links are not included.</p></div>
+<div><h3>Very strong wind is tight</h3><p>In 17 m/s wind, one landing brought two drones 1.7 m apart, inside the 2 m rule. Nothing touched. Keep demos below 14 m/s.</p></div>
+<div><h3>Wind ignores buildings</h3><p>It has gusts and turbulence, but does not bend or speed up around rooftops.</p></div>
+<div><h3>The scenery is partly invented</h3><p>Heights and colours are judged from photos. Buildings further away have real outlines and generic fronts.</p></div></div>
+</section>
+
+<section id="trouble" class="tint"><h2>If something goes wrong</h2>
+<dl><dt>“Gazebo is not installed”</dt><dd>The <code>gz</code> command was not found. Run <code>micromamba activate gz</code> in that terminal and start again.</dd>
+<dt>“Python needs numpy, scipy and the Gazebo Harmonic bindings”</dt><dd>Gazebo is there but a Python package is missing. Install the ones listed in the first step.</dd>
+<dt>“The swarm is already running”</dt><dd>Another copy is using port 8780. Stop it with Ctrl+C in its terminal.</dd>
+<dt>The dashboard opens but no drones move</dt><dd>Look in <code>logs/gazebo.log</code> and <code>logs/swarm.log</code>. If the log says there is no fresh data from Gazebo, press play in the Gazebo window.</dd>
+<dt>It runs slowly</dt><dd>Start without <code>--gui</code>. The window used about 1.6 GB of memory on our Mac.</dd>
+<dt>“Drone is … off its pad, too far to take off safely”</dt><dd>Restart the swarm to put every drone back on a pad.</dd></dl>
+</section>
+<footer><p>Map data © OpenStreetMap contributors, ODbL. Browser rendering uses three.js, MIT licence. Speed, lean and battery limits follow the Icarus project's safety settings. Screenshots taken 30 December 2026.</p></footer>
+<script>{
+const B=[['Calm',5],['8 m/s wind',7],['8 m/s plus a gust',12],['8 m/s, correction off',66,'#c2482c'],['8 m/s, correction on again',6]];
+document.getElementById('bars').innerHTML=B.map(([n,v,c])=>`<div><span>${n}</span><i style="--v:${v/66*100}${c?`;--c:${c}`:''}">${v} cm</i></div>`).join('');
+for(const c of document.querySelectorAll('.cmd')){const b=document.createElement('button');b.textContent='Copy';b.setAttribute('aria-label','Copy: '+c.textContent.slice(0,40));b.onclick=()=>navigator.clipboard.writeText(c.querySelector('pre').textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Select it'});c.append(b)}
+}</script></body></html>
